@@ -13,6 +13,7 @@ def summarize_predictions(
     # that as a single dataframe and a split index throughout. 
     pass
 
+# we never call this function, should we remove it?
 def evaluate():
     # what do we want to do here?
     pass 

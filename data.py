@@ -21,8 +21,19 @@ class ModelInputs:
 
 
 def load_data(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    # Vernon, maybe do this one? Should be reasonably simple data handling stuff
-    games = upcoming = seasons = pd.DataFrame(None)
+    games = pd.read_csv(data_dir / "fbsGamesDataCSV.csv")
+    seasons = pd.read_csv(data_dir / "fbsSeasonsDataCSV.csv")
+
+    # format imported dates
+    games["date"] = pd.to_datetime(games["date"], format="%m/%d/%Y")
+
+    games = games.sort_values(["date", "game_id"]).reset_index(drop=True)
+
+    # remove unplayed games
+    unplayed = games["margin"].isna()
+    upcoming = games[unplayed & (games["season"] == games["season"].max())]
+    games = games[~unplayed]
+
     return games, upcoming, seasons
 
 
@@ -31,3 +42,4 @@ def build_inputs(
 ) -> ModelInputs:
     # Generate a ModelInputs from the three dataframes we get from load_data
     return ModelInputs
+
