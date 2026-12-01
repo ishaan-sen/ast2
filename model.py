@@ -18,10 +18,35 @@ from data import ModelInputs
 
 PARAMS: list[str] = []  # list of named parameters for the model
 
+flatDist = numpyro.sample("flat", dist.Uniform(0, 1))
+
 Carry = tuple[Array, Array]  # (strength mean, strength variance)
 Row = tuple[
     Array, ...
 ]  # we have seven parameters in the old model, but this should technically be generic.
+
+
+def model_dists( #Model containing normally or beta distributed priors for all parameters)
+    margin: ArrayLike, #margin is observed
+    carryover: Arraylike,
+    offseasonChange: Arraylike,
+    site: Arraylike,
+    opponentELO: Arraylike,
+    longRunStrength: Arraylike,
+    gameNoise: Arraylike,
+) -> None:
+    # Flat distributions for all priors for first model
+    p_carryover = numpyro.sample("carryover", dist.Beta(5,5.55))
+    p_offseasonChange = numpyro.sample("offseasonChange", dist.Normal(6.333, 8.201))
+    p_siteWeight = numpyro.sample("siteWeight", dist.Normal(7.326, 22.1))
+    p_opponentELOWeight = numpyro.sample("opponentELOWeight", dist.Normal(0.03365, 18.425))
+    p_longRunStrength = numpyro.sample("longRunStrength", dist.Normal(6.333, 8.201))
+    p_marginWeight =numpyro.sample("marginWeight", dist.Normal(0.03365, 18.425))
+    p_gameNoise = numpyro.sample("gameNoise", dist.Normal(0.0003, 20.035))
+
+    def step(carry: Carry, row: Row) -> tuple[Carry, tuple[Array, Array, Array]]:
+        
+        pass
 
 def model_flat( #Model containing flat priors for all parameters
     margin: ArrayLike, #margin is observed
@@ -44,26 +69,7 @@ def model_flat( #Model containing flat priors for all parameters
         
         pass
 
-def model_normals( #Model containing normally distributed priors for all parameters)
-    margin: ArrayLike, #margin is observed
-    carryover: Arraylike,
-    offseasonChange: Arraylike,
-    site: Arraylike,
-    opponentELO: Arraylike,
-    longRunStrength: Arraylike,
-    gameNoise: Arraylike,
-) -> None:
-    # Flat distributions for all priors for first model
-    p_carryover = numpyro.sample("carryover", dist.Normal(.4729, 8.093)) #model with beta dist
-    p_offseasonChange = numpyro.sample("offseasonChange", dist.Normal(6.333, 8.201))
-    p_siteWeight = numpyro.sample("siteWeight", dist.Normal(7.326, 22.1))
-    p_opponentELOWeight = numpyro.sample("opponentELOWeight", dist.Normal(0.03365, 18.425))
-    p_longRunStrength = numpyro.sample("longRunStrength", dist.Normal(6.333, 8.201)) #Update later
-    p_gameNoise = numpyro.sample("gameNoise", dist.Normal(0.0003, 20.035))
-
-    def step(carry: Carry, row: Row) -> tuple[Carry, tuple[Array, Array, Array]]:
-        
-        pass
+    # do some kind of jax.lax.scan() using step, as defined above, to carry forward information. Chris, want to take this one?
 
 def model(
     margin: ArrayLike,
@@ -85,8 +91,6 @@ def model(
 
     def step(carry: Carry, row: Row) -> tuple[Carry, tuple[Array, Array, Array]]:
         pass
-
-    # do some kind of jax.lax.scan() using step, as defined above, to carry forward information. Chris, want to take this one?
 
 
 def run_mcmc(inputs: ModelInputs) -> MCMC:
