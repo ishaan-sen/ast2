@@ -9,9 +9,11 @@ FloatArray = NDArray[np.float64]
 
 @dataclasses.dataclass
 class ModelInputs:
+
     #Season
     carryover: FloatArray #Parameter 1: Share of strength carried into next season (SP+)
     offseasonChange: FloatArray #Parameter 2: Beginning of season uncertianty (SP+)
+
     #Game
     margin: FloatArray #Point difference at end of game
     site: FloatArray #Parameter 3: site; home (1), away (-1), neutral (0)
@@ -37,9 +39,18 @@ def load_data(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     return games, upcoming, seasons
 
 
+# generate a ModelInputs from the dataframes we get from load_data
 def build_inputs(
     games: pd.DataFrame, upcoming: pd.DataFrame, seasons: pd.DataFrame
 ) -> ModelInputs:
-    # Generate a ModelInputs from the three dataframes we get from load_data
+
+    margin = games["margin"].to_numpy(dtype=np.float64)
+
+    # assume every game is a home game for now (represented as 1)
+    site = np.ones(len(games))
+
+    opp_elo = games["away_pregame_elo"]
+    opponentELO = opp_elo.fillna(opp_elo.mean()).to_numpy(dtype=np.float64)
+
     return ModelInputs
 
