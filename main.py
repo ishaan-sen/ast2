@@ -16,7 +16,9 @@ from model import PARAMS, run_mcmc
 def main(data_dir: Path) -> None:
     # load data, build model, evaluate model, write results
     out = Path("output") # write results to this directory
-    pass
+
+    # one shot everything
+    run_mcmc(build_inputs(load_data(out)))
 
 
 if __name__ == "__main__":
