@@ -95,7 +95,11 @@ def model(
 
 def run_mcmc(inputs: ModelInputs) -> MCMC:
     mcmc = MCMC(
-        NUTS(model), # fill in the other parameters here
+        NUTS(model),
+        num_warmup = 10,
+        num_samples = 10
     )
-    mcmc.run(jax.random.PRNGKey(314159), **inputs) # they expect a specific PRNGKey class and not just an int or something
+
+    SEED = 314159
+    mcmc.run(jax.random.PRNGKey(SEED), **inputs) # they expect a specific PRNGKey class and not just an int or something
     return mcmc
